@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java DevOps Scroll Adventure</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&family=Source+Code+Pro:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* General Body Styles */
+        body {
+            font-family: 'Source Code Pro', monospace;
+            background-color: #0a0a1a;
+            color: #e0e0e0;
+        }
+
+        /* Animated Background */
+        .animated-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(-45deg, #0a0a1a, #1a1a3a, #0a0a1a, #2a0a2a);
+            background-size: 400% 400%;
+            animation: gradientBG 25s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Custom Scrollbar */
+        body::-webkit-scrollbar {
+            width: 12px;
+        }
+        body::-webkit-scrollbar-track {
+            background: #0a0a1a;
+        }
+        body::-webkit-scrollbar-thumb {
+            background-color: #00ffff;
+            border-radius: 20px;
+            border: 3px solid #0a0a1a;
+        }
+
+        /* Header Styling */
+        h1 {
+            font-family: 'VT323', monospace;
+            text-shadow: 0 0 5px #00ffff, 0 0 10px #00ffff, 0 0 20px #ff00ff, 0 0 30px #ff00ff;
+        }
+
+        /* Timeline Container */
+        .timeline {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Central Timeline Path */
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            background-color: rgba(0, 255, 255, 0.2);
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -3px;
+            z-index: 1;
+        }
+        
+        /* Progress Bar that fills the path */
+        #timeline-progress {
+            position: absolute;
+            width: 6px;
+            background-color: #00ffff;
+            top: 0;
+            left: 50%;
+            margin-left: -3px;
+            z-index: 2;
+            height: 0; /* Will be updated by JS */
+            transition: height 0.1s linear;
+        }
+
+        /* Mission Card Container */
+        .mission-container {
+            padding: 10px 40px;
+            position: relative;
+            width: 50%;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.6s ease-out;
+        }
+        
+        /* Animate cards when they become visible */
+        .mission-container.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Position cards on the left and right */
+        .mission-container.left {
+            left: 0;
+        }
+        .mission-container.right {
+            left: 50%;
+        }
+
+        /* Arrow pointers for the cards */
+        .mission-container.left::before {
+            content: " ";
+            height: 0;
+            position: absolute;
+            top: 22px;
+            width: 0;
+            z-index: 1;
+            right: 30px;
+            border: medium solid #4a044e;
+            border-width: 10px 0 10px 10px;
+            border-color: transparent transparent transparent #4a044e;
+        }
+        .mission-container.right::before {
+            content: " ";
+            height: 0;
+            position: absolute;
+            top: 22px;
+            width: 0;
+            z-index: 1;
+            left: 30px;
+            border: medium solid #4a044e;
+            border-width: 10px 10px 10px 0;
+            border-color: transparent #4a044e transparent transparent;
+        }
+
+        /* Dot on the timeline for each mission */
+        .mission-container .dot {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: #0a0a1a;
+            border: 4px solid #ff00ff;
+            top: 20px;
+            border-radius: 50%;
+            z-index: 3;
+        }
+        .mission-container.left .dot {
+            right: -10px;
+        }
+        .mission-container.right .dot {
+            left: -10px;
+        }
+        
+        .mission-container.completed .dot {
+             background-color: #00ffff;
+             border-color: #00ffff;
+        }
+
+        /* Mission Card Content */
+        .mission-content {
+            padding: 20px;
+            background-color: rgba(10, 10, 30, 0.8);
+            border: 1px solid #4a044e;
+            position: relative;
+            border-radius: 6px;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        }
+        .mission-content:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(255, 0, 255, 0.5);
+        }
+
+        /* Completed State Styling */
+        .mission-container.completed .mission-content {
+            border-color: #00ffff;
+        }
+        
+        /* Notes Textarea Styling */
+        .notes-area {
+            resize: vertical;
+        }
+        .notes-area::-webkit-scrollbar {
+            width: 8px;
+        }
+        .notes-area::-webkit-scrollbar-track {
+            background: #1a1a3a;
+        }
+        .notes-area::-webkit-scrollbar-thumb {
+            background-color: #4a044e;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="animated-background"></div>
+
+    <header class="text-center py-12 px-4">
+        <h1 class="text-5xl md:text-7xl text-cyan-300">Path of the Java Shinobi</h1>
+        <p class="text-md md:text-xl text-gray-400 mt-2">Your 160-Day Scrolling Adventure</p>
+    </header>
+
+    <!-- Dashboard Section -->
+    <div id="dashboard" class="sticky top-0 z-20 py-4" style="background-color: rgba(10, 10, 30, 0.7); backdrop-filter: blur(10px); border-bottom: 1px solid #4a044e;">
+        <div class="max-w-4xl mx-auto px-4">
+            <h3 class="text-lg font-bold text-center text-cyan-300 mb-2">Mission Progress</h3>
+            <div class="w-full bg-gray-700/50 rounded-full h-6 border border-cyan-500/20">
+                <div id="progressBar" class="bg-gradient-to-r from-purple-500 to-cyan-400 h-full rounded-full text-sm font-bold text-center text-white flex items-center justify-center transition-all duration-500" style="width: 0%;">
+                    <span id="progressText">0%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main class="timeline">
+        <div id="timeline-progress"></div>
+        <div id="roadmap-container">
+            <!-- Mission cards will be dynamically inserted here by JavaScript -->
+        </div>
+    </main>
+
+    <footer class="text-center py-8">
+        <p class="text-gray-500">The journey has just begun. Keep scrolling!</p>
+    </footer>
+
+    <script>
+        const roadmapContainer = document.getElementById('roadmap-container');
+        const timelineProgress = document.getElementById('timeline-progress');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+
+        // --- ROADMAP DATA ---
+        const topics = [
+            "Java Basics & Setup", "Variables & Data Types", "Operators & Expressions", "Control Flow (If, Switch)", "Loops (For, While)", "Arrays", "Methods", "OOP Intro", "Classes & Objects", "Constructors", "this & static", "Inheritance", "Polymorphism", "Abstraction", "Interfaces", "Encapsulation", "Packages", "Exception Handling", "File I/O", "Collections Framework", "ArrayList & LinkedList", "HashMap & HashSet", "Generics", "Lambda Expressions", "Streams API", "Multithreading Intro", "Concurrency", "JDBC Basics",
+            "Maven Fundamentals", "Gradle Fundamentals", "Git & GitHub", "Intro to Servlets", "JSP Basics", "Spring Framework Intro", "Spring Core (IoC, DI)", "Spring Boot Basics", "Creating a REST API", "Spring MVC", "Spring Data JPA", "Hibernate Intro", "Spring Security Basics", "Thymeleaf", "Unit Testing with JUnit", "Mockito for Mocks", "Integration Testing", "Intro to Microservices", "Service Discovery (Eureka)", "API Gateway (Zuul/Spring Cloud Gateway)", "Configuration Management", "CI/CD Intro", "Jenkins Basics", "Docker Intro", "Containerizing a Spring App", "Docker Compose", "SQL Fundamentals", "Advanced SQL",
+            "Linux Command Line", "Shell Scripting", "Networking Basics (TCP/IP, DNS)", "Kubernetes Intro", "Pods & Deployments", "Services & Ingress", "ConfigMaps & Secrets", "Persistent Volumes", "Helm for K8s", "AWS Cloud Intro", "EC2 & S3", "VPC & Networking", "IAM Roles & Policies", "RDS Databases", "Elastic Beanstalk", "CloudFormation (IaC)", "Terraform Intro", "Ansible for Configuration", "Monitoring with Prometheus", "Visualization with Grafana", "Logging with ELK Stack", "Azure DevOps Intro", "GCP Fundamentals", "Serverless with AWS Lambda", "Message Queues (RabbitMQ/SQS)", "Caching with Redis", "Advanced Docker", "Kubernetes Best Practices",
+            "Design Patterns (Singleton, Factory)", "More Design Patterns (Observer, Decorator)", "SOLID Principles", "WebSockets", "GraphQL vs REST", "Reactive Programming", "Advanced Spring Security (OAuth2)", "Performance Tuning", "JVM Internals", "Garbage Collection", "Code Quality Tools (SonarQube)", "Agile & Scrum", "System Design Intro", "Scalability Concepts", "Database Sharding & Replication", "Load Balancing", "Project: Microservice App - Part 1", "Project: Part 2", "Project: Part 3", "Project: Part 4 (CI/CD)", "Project: Part 5 (Deploy to Cloud)", "Interview Prep: Data Structures", "Interview Prep: Algorithms", "Interview Prep: System Design", "Interview Prep: Behavioral", "Build Your Portfolio", "Contribute to Open Source", "Final Review & Next Steps"
+        ];
+        
+        const roadmapData = [];
+        const startDate = new Date('2025-08-20T12:00:00Z'); // Use UTC to avoid timezone issues
+        for (let i = 0; i < 160; i++) {
+            const currentDate = new Date(startDate);
+            currentDate.setDate(startDate.getDate() + i);
+            roadmapData.push({
+                day: i + 1,
+                title: topics[i % topics.length],
+                date: currentDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
+                completed: false,
+                notes: ''
+            });
+        }
+
+        // --- DYNAMICALLY CREATE MISSION CARDS ---
+        function createMissionCards() {
+            roadmapData.forEach((mission, index) => {
+                const position = index % 2 === 0 ? 'left' : 'right';
+                const container = document.createElement('div');
+                container.className = `mission-container ${position}`;
+                container.dataset.day = mission.day;
+
+                container.innerHTML = `
+                    <div class="dot"></div>
+                    <div class="mission-content">
+                        <div class="flex justify-between items-center flex-wrap">
+                           <h2 class="text-xl font-bold text-cyan-300">Day ${mission.day}</h2>
+                           <span class="text-sm text-gray-400">${mission.date}</span>
+                        </div>
+                        <p class="text-gray-300 mt-2">${mission.title}</p>
+                        <textarea class="notes-area w-full mt-4 p-2 bg-gray-900 border border-gray-600 rounded-md text-sm text-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Add your notes here..." data-day="${mission.day}"></textarea>
+                        <button class="complete-btn mt-4 px-4 py-2 text-sm rounded-md bg-purple-600 hover:bg-purple-500 transition-colors" data-day="${mission.day}">
+                            Mark as Complete
+                        </button>
+                    </div>
+                `;
+                roadmapContainer.appendChild(container);
+            });
+        }
+
+        // --- DASHBOARD LOGIC ---
+        function updateDashboard() {
+            const completedCount = roadmapData.filter(m => m.completed).length;
+            const totalCount = roadmapData.length;
+            const percentage = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
+            progressBar.style.width = `${percentage}%`;
+            progressText.textContent = `${percentage}% Complete`;
+        }
+
+        // --- STATE & EVENT HANDLING ---
+        function saveProgress() {
+            const progressToSave = roadmapData.map(m => ({
+                day: m.day,
+                completed: m.completed,
+                notes: m.notes
+            }));
+            localStorage.setItem('javaDevopsScrollRoadmap', JSON.stringify(progressToSave));
+        }
+
+        function loadProgress() {
+            const savedProgress = JSON.parse(localStorage.getItem('javaDevopsScrollRoadmap')) || [];
+            if (savedProgress.length > 0) {
+                savedProgress.forEach(savedMission => {
+                    const mission = roadmapData.find(m => m.day === savedMission.day);
+                    if (mission) {
+                        mission.completed = savedMission.completed;
+                        mission.notes = savedMission.notes || ''; // Ensure notes is not undefined
+                    }
+                });
+            }
+        }
+        
+        function syncUiWithData() {
+             roadmapData.forEach(mission => {
+                const card = document.querySelector(`.mission-container[data-day='${mission.day}']`);
+                if (!card) return;
+
+                const button = card.querySelector('.complete-btn');
+                const notesArea = card.querySelector('.notes-area');
+
+                // Update completed state
+                if (mission.completed) {
+                    card.classList.add('completed');
+                    button.textContent = 'Mission Complete!';
+                    button.disabled = true;
+                    button.classList.add('bg-green-600', 'hover:bg-green-600', 'opacity-70');
+                }
+
+                // Update notes
+                notesArea.value = mission.notes;
+            });
+            updateDashboard(); // Update dashboard on initial load
+        }
+
+        // Event listener for completing tasks
+        roadmapContainer.addEventListener('click', (e) => {
+            if (e.target.classList.contains('complete-btn')) {
+                const day = parseInt(e.target.dataset.day);
+                const mission = roadmapData.find(m => m.day === day);
+                if (mission && !mission.completed) {
+                    mission.completed = true;
+                    saveProgress();
+                    syncUiWithData(); // Update the UI for this card and the dashboard
+                }
+            }
+        });
+        
+        // Event listener for saving notes
+        roadmapContainer.addEventListener('input', (e) => {
+            if (e.target.classList.contains('notes-area')) {
+                const day = parseInt(e.target.dataset.day);
+                const mission = roadmapData.find(m => m.day === day);
+                if (mission) {
+                    mission.notes = e.target.value;
+                    saveProgress(); // Save on every input change
+                }
+            }
+        });
+        
+        // --- SCROLL ANIMATIONS ---
+        function handleScrollAnimations() {
+            const missionCards = document.querySelectorAll('.mission-container');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, {
+                threshold: 0.1 // Trigger when 10% of the element is visible
+            });
+
+            missionCards.forEach(card => {
+                observer.observe(card);
+            });
+        }
+        
+        function updateProgressBar() {
+            const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrolled = window.scrollY;
+            // Prevent division by zero if content is not scrollable
+            const progress = scrollableHeight > 0 ? (scrolled / scrollableHeight) * 100 : 0;
+            timelineProgress.style.height = `${progress}%`;
+        }
+
+        // --- INITIALIZATION ---
+        window.addEventListener('scroll', updateProgressBar);
+        
+        createMissionCards();
+        loadProgress();
+        syncUiWithData();
+        handleScrollAnimations();
+        updateProgressBar(); // Initial call
+    </script>
+</body>
+</html>

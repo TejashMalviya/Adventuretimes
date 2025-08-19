@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevOps Grand Line</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom Fonts */
+        .font-press-start { font-family: 'Press Start 2P', cursive; }
+        .font-roboto-mono { font-family: 'Roboto Mono', monospace; }
+
+        /* General Theme Variables */
+        :root {
+            --bg-color: #0a0a2a;
+            --primary-color: #00ffff;
+            --secondary-color: #ff00ff;
+            --text-color: #f0f0f0;
+            --card-bg: rgba(0, 0, 0, 0.4);
+            --border-color: rgba(0, 255, 255, 0.5);
+            --shadow-color: rgba(0, 255, 255, 0.7);
+            --path-color: #00ffff;
+            --path-glow: #00ffff;
+            --marker-color: #ff00ff;
+            --marker-glow: #ff00ff;
+        }
+
+        /* One Piece Theme */
+        .theme-one-piece {
+            --primary-color: #ffca28; /* Gold */
+            --secondary-color: #1e88e5; /* Blue */
+            --border-color: rgba(255, 202, 40, 0.5);
+            --shadow-color: rgba(255, 202, 40, 0.7);
+            --path-color: #1e88e5;
+            --path-glow: #1e88e5;
+            --marker-color: #ffca28;
+            --marker-glow: #ffca28;
+        }
+
+        /* Naruto Theme */
+        .theme-naruto {
+            --primary-color: #ff7043; /* Orange */
+            --secondary-color: #263238; /* Dark Gray */
+            --border-color: rgba(255, 112, 67, 0.5);
+            --shadow-color: rgba(255, 112, 67, 0.7);
+            --path-color: #ff7043;
+            --path-glow: #ff7043;
+            --marker-color: #ffffff;
+            --marker-glow: #ffffff;
+        }
+
+        /* Pokemon Theme */
+        .theme-pokemon {
+            --primary-color: #ef5350; /* Red */
+            --secondary-color: #42a5f5; /* Blue */
+            --border-color: rgba(239, 83, 80, 0.5);
+            --shadow-color: rgba(66, 165, 245, 0.7);
+            --path-color: #42a5f5;
+            --path-glow: #42a5f5;
+            --marker-color: #ef5350;
+            --marker-glow: #ef5350;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        #main-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(45deg, #0a0a2a, #1a1a3a);
+            overflow: hidden;
+        }
+
+        .line {
+            position: absolute;
+            bottom: 0;
+            width: 1px;
+            height: 50%;
+            background: linear-gradient(to top, rgba(0, 255, 255, 0.5), transparent);
+            animation: animate-line 10s linear infinite;
+        }
+
+        @keyframes animate-line {
+            0% { transform: translateY(100%); }
+            100% { transform: translateY(-100%); }
+        }
+
+        /* Glassmorphism Effect */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 0 15px var(--shadow-color);
+        }
+
+        /* Button Glow Effect */
+        .glow-btn {
+            background-color: var(--primary-color);
+            color: #0a0a2a;
+            box-shadow: 0 0 5px var(--primary-color), 0 0 10px var(--primary-color), 0 0 15px var(--primary-color);
+            transition: all 0.3s ease;
+        }
+        .glow-btn:hover {
+            box-shadow: 0 0 10px var(--primary-color), 0 0 20px var(--primary-color), 0 0 30px var(--primary-color);
+            transform: scale(1.05);
+        }
+
+        /* Roadmap SVG Styling */
+        #roadmap-path {
+            stroke: var(--path-color);
+            stroke-dasharray: 5;
+            filter: drop-shadow(0 0 5px var(--path-glow));
+        }
+
+        .day-marker {
+            fill: var(--marker-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            filter: drop-shadow(0 0 3px var(--marker-glow));
+        }
+        .day-marker:hover, .day-marker.active {
+            transform: scale(1.8);
+            fill: var(--primary-color);
+        }
+        .day-marker.completed {
+            fill: gray;
+            opacity: 0.6;
+        }
+
+        /* Character Avatar */
+        #character-avatar {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            transition: left 1s ease-in-out, top 1s ease-in-out;
+            z-index: 10;
+            filter: drop-shadow(0 0 8px #fff);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1a1a3a; }
+        ::-webkit-scrollbar-thumb { background: var(--primary-color); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--secondary-color); }
+    </style>
+</head>
+<body class="font-roboto-mono">
+
+    <!-- Animated Background -->
+    <div id="main-bg"></div>
+
+    <!-- Theme Selection Screen -->
+    <div id="theme-selection" class="min-h-screen w-full flex flex-col items-center justify-center p-4 transition-opacity duration-500">
+        <h1 class="text-4xl md:text-6xl font-press-start mb-4 text-center" style="color: var(--primary-color); text-shadow: 0 0 10px var(--shadow-color);">DevOps Grand Line</h1>
+        <p class="text-lg md:text-xl mb-12 text-center">Your 160-Day Voyage to Mastery. Choose Your Path.</p>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-5xl">
+            <!-- One Piece Card -->
+            <div class="glass-card rounded-lg p-6 text-center flex flex-col items-center justify-between transform hover:scale-105 transition-transform duration-300">
+                <div id="one-piece-icon">
+                    <svg class="w-24 h-24 mb-4" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M50 90C72.0914 90 90 72.0914 90 50C90 27.9086 72.0914 10 50 10C27.9086 10 10 27.9086 10 50C10 72.0914 27.9086 90 50 90Z" stroke="#ffca28" stroke-width="4"/><path d="M35 50C35 58.2843 41.7157 65 50 65C58.2843 65 65 58.2843 65 50" stroke="#ffca28" stroke-width="4" stroke-linecap="round"/><path d="M50 35C48.3431 35 47 36.3431 47 38C47 39.6569 48.3431 41 50 41C51.6569 41 53 39.6569 53 38C53 36.3431 51.6569 35 50 35Z" fill="#ffca28"/><path d="M35 38L25 35" stroke="#ffca28" stroke-width="4" stroke-linecap="round"/><path d="M65 38L75 35" stroke="#ffca28" stroke-width="4" stroke-linecap="round"/><path d="M50 65L50 75" stroke="#ffca28" stroke-width="4" stroke-linecap="round"/></svg>
+                </div>
+                <h2 class="text-2xl font-press-start mb-2" style="color:#ffca28;">Path of the Pirate King</h2>
+                <p class="mb-6">Navigate the treacherous seas of DevOps and find the ultimate treasure: Mastery.</p>
+                <button data-theme="one-piece" class="theme-btn w-full py-3 rounded-lg font-bold text-lg glow-btn" style="--primary-color: #ffca28;">Set Sail!</button>
+            </div>
+            <!-- Naruto Card -->
+            <div class="glass-card rounded-lg p-6 text-center flex flex-col items-center justify-between transform hover:scale-105 transition-transform duration-300">
+                <div id="naruto-icon">
+                    <svg class="w-24 h-24 mb-4" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 21C16.9706 21 21 16.9706 21 12C21 7.02944 16.9706 3 12 3C7.02944 3 3 7.02944 3 12C3 16.9706 7.02944 21 12 21Z" stroke="#ff7043" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z" stroke="#ff7043" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 21C10.5 18 10.5 15 12 12" stroke="#ff7043" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 3C13.5 6 13.5 9 12 12" stroke="#ff7043" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 12C6 10.5 9 10.5 12 12" stroke="#ff7043" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12C18 13.5 15 13.5 12 12" stroke="#ff7043" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <h2 class="text-2xl font-press-start mb-2" style="color:#ff7043;">Path of the Shinobi</h2>
+                <p class="mb-6">Master forbidden jutsus of automation and become a legendary DevOps Kage.</p>
+                <button data-theme="naruto" class="theme-btn w-full py-3 rounded-lg font-bold text-lg glow-btn" style="--primary-color: #ff7043;">Start Mission!</button>
+            </div>
+            <!-- Pokemon Card -->
+            <div class="glass-card rounded-lg p-6 text-center flex flex-col items-center justify-between transform hover:scale-105 transition-transform duration-300">
+                <div id="pokemon-icon">
+                    <svg class="w-24 h-24 mb-4" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="#ef5350" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 2V12H22" stroke="#ef5350" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 12C13.6569 12 15 10.6569 15 9C15 7.34315 13.6569 6 12 6C10.3431 6 9 7.34315 9 9C9 10.6569 10.3431 12 12 12Z" stroke="#ef5350" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <h2 class="text-2xl font-press-start mb-2" style="color:#ef5350;">Path of the Master</h2>
+                <p class="mb-6">Gotta learn 'em all! Catch every DevOps tool and become the ultimate champion.</p>
+                <button data-theme="pokemon" class="theme-btn w-full py-3 rounded-lg font-bold text-lg glow-btn" style="--primary-color: #ef5350;">Start Journey!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Adventure Screen -->
+    <div id="adventure-screen" class="hidden min-h-screen w-full flex flex-col lg:flex-row p-4 gap-4 transition-opacity duration-500">
+        
+        <!-- Left Panel: Roadmap -->
+        <div class="w-full lg:w-2/3 h-[60vh] lg:h-auto glass-card rounded-lg p-4 relative overflow-auto">
+            <h2 id="roadmap-title" class="text-2xl font-press-start text-center mb-4" style="color: var(--primary-color);">The Grand Line</h2>
+            <div id="map-container" class="relative w-full h-full">
+                <svg id="roadmap-svg" class="absolute top-0 left-0 w-full h-full" preserveAspectRatio="none" viewBox="0 0 1000 600"></svg>
+                <div id="character-avatar-container"></div>
+            </div>
+        </div>
+
+        <!-- Right Panel: Task Details -->
+        <div class="w-full lg:w-1/3 h-auto lg:h-auto flex flex-col gap-4">
+            <div class="glass-card rounded-lg p-6 flex-grow flex flex-col">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-press-start" style="color: var(--primary-color);">Current Mission</h3>
+                    <div id="day-counter" class="text-lg font-bold">Day 1 / 160</div>
+                </div>
+                <div id="task-phase" class="mb-2 text-sm uppercase tracking-widest opacity-70">Phase 1: The Departure</div>
+                <h4 id="task-title" class="text-2xl font-bold mb-4">Welcome to the Adventure!</h4>
+                <p id="task-description" class="flex-grow mb-4 text-gray-300">Choose your path to begin. Each day you'll receive a new mission to learn a key DevOps concept. Complete it to move your character along the map!</p>
+                <div class="mb-6">
+                    <h5 class="font-bold mb-2" style="color: var(--primary-color);">Resources:</h5>
+                    <div id="task-resources" class="flex flex-col gap-2">
+                        <a href="#" class="text-blue-400 hover:underline">Select a theme to start</a>
+                    </div>
+                </div>
+                <button id="complete-task-btn" class="w-full py-3 rounded-lg font-bold text-lg glow-btn">Complete Day's Task</button>
+            </div>
+            <div class="glass-card rounded-lg p-4 flex items-center justify-between">
+                <h3 class="text-lg font-bold">Settings</h3>
+                <button id="reset-btn" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors">Reset Progress</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DOM ELEMENTS ---
+            const themeSelectionScreen = document.getElementById('theme-selection');
+            const adventureScreen = document.getElementById('adventure-screen');
+            const themeButtons = document.querySelectorAll('.theme-btn');
+            const roadmapSVG = document.getElementById('roadmap-svg');
+            const taskTitle = document.getElementById('task-title');
+            const taskDescription = document.getElementById('task-description');
+            const taskResources = document.getElementById('task-resources');
+            const taskPhase = document.getElementById('task-phase');
+            const dayCounter = document.getElementById('day-counter');
+            const completeTaskBtn = document.getElementById('complete-task-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const roadmapTitle = document.getElementById('roadmap-title');
+            const mainBody = document.body;
+
+            // --- THEME CONFIG ---
+            const themes = {
+                'one-piece': {
+                    title: 'The Grand Line',
+                    avatar: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><path d="M50,28.23a1,1,0,0,0-1,1V38.82a1,1,0,0,0,2,0V29.23A1,1,0,0,0,50,28.23Z" fill="#7d5a50"/><path d="M32,5A27,27,0,0,0,5,32H5a27,27,0,0,0,54,0h0A27,27,0,0,0,32,5Zm0,52A25,25,0,0,1,7,32H57A25,25,0,0,1,32,57Z" fill="#ead2ac"/><path d="M57,32H7a25,25,0,0,1,5.2-15.17l.2-.28.18-.25.34-.46.17-.23L14.4,14.4l.25-.25.28-.28,1-1,.36-.36.35-.35.71-.71.35-.35,1.41-1.41.71-.71,1.06-1.06,1.41-1.41.71-.71,1.06-1.06,1.41-1.41L26,2.6,27.41,4,26,5.41l-1.41,1.41-1.06,1.06-.71.71-1.41,1.41-1.06,1.06L19.29,12,18.23,13l-1,1-.28.28-.25.25L15.4,15.8l-.17.23-.34.46-.18.25-.2.28A25,25,0,0,1,32,7a25,25,0,0,1,25,25Z" fill="#c7b698"/><path d="M50,22.23a1,1,0,0,0-1,1V42.82a1,1,0,0,0,2,0V23.23A1,1,0,0,0,50,22.23Z" fill="#7d5a50"/><path d="M42,19.23a1,1,0,0,0-1,1V45.82a1,1,0,0,0,2,0V20.23A1,1,0,0,0,42,19.23Z" fill="#7d5a50"/><path d="M34,17.23a1,1,0,0,0-1,1V47.82a1,1,0,0,0,2,0V18.23A1,1,0,0,0,34,17.23Z" fill="#7d5a50"/><path d="M26,19.23a1,1,0,0,0-1,1V45.82a1,1,0,0,0,2,0V20.23A1,1,0,0,0,26,19.23Z" fill="#7d5a50"/><path d="M18,22.23a1,1,0,0,0-1,1V42.82a1,1,0,0,0,2,0V23.23A1,1,0,0,0,18,22.23Z" fill="#7d5a50"/><path d="M14,28.23a1,1,0,0,0-1,1V38.82a1,1,0,0,0,2,0V29.23A1,1,0,0,0,14,28.23Z" fill="#7d5a50"/><path d="M58.5,29.23a1,1,0,0,0-1.5-.87,27,27,0,0,0,0,7.28,1,1,0,0,0,1.5-.87V29.23Z" fill="#a08777"/><path d="M5.5,35.64a1,1,0,0,0,1.5.86,27,27,0,0,0,0-7.27,1,1,0,0,0-1.5.86V35.64Z" fill="#a08777"/></svg>`
+                },
+                'naruto': {
+                    title: 'Path of the Shinobi',
+                    avatar: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="#ff7043"><path d="M15.5,12c0,1.93-1.57,3.5-3.5,3.5s-3.5-1.57-3.5-3.5c0-1.93,1.57-3.5,3.5-3.5S15.5,10.07,15.5,12z M12,2C6.48,2,2,6.48,2,12 c0,5.52,4.48,10,10,10s10-4.48,10-10C22,6.48,17.52,2,12,2z M12,20c-4.42,0-8-3.58-8-8s3.58-8,8-8s8,3.58,8,8S16.42,20,12,20z M12,6 c-3.31,0-6,2.69-6,6s2.69,6,6,6s6-2.69,6-6S15.31,6,12,6z"/></svg>`
+                },
+                'pokemon': {
+                    title: 'Path of the Master',
+                    avatar: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" fill="white" stroke="#333" stroke-width="1"/><path d="M2 12H22" stroke="#333" stroke-width="1"/><path d="M12 12C14.2091 12 16 10.2091 16 8C16 5.79086 14.2091 4 12 4C9.79086 4 8 5.79086 8 8C8 10.2091 9.79086 12 12 12Z" fill="#ef5350" stroke="#333" stroke-width="1"/><path d="M12 8.5C12.2761 8.5 12.5 8.27614 12.5 8C12.5 7.72386 12.2761 7.5 12 7.5C11.7239 7.5 11.5 7.72386 11.5 8C11.5 8.27614 11.7239 8.5 12 8.5Z" fill="white"/></svg>`
+                }
+            };
+
+            // --- ROADMAP DATA ---
+            const roadmapData = [
+                // Phase 1: The Departure (Days 1-25)
+                { day: 1, phase: "Phase 1: The Departure", title: "Intro to DevOps", description: "Understand the culture, philosophy, and practices of DevOps.", resources: [{text: "What is DevOps? - AWS", href: "https://aws.amazon.com/devops/what-is-devops/"}] },
+                { day: 2, phase: "Phase 1: The Departure", title: "Linux Fundamentals", description: "Learn basic Linux commands (ls, cd, pwd, mkdir, rm).", resources: [{text: "Basic Linux Commands - DigitalOcean", href: "#"}] },
+                { day: 3, phase: "Phase 1: The Departure", title: "File Permissions", description: "Understand and use chmod, chown in Linux.", resources: [{text: "Linux File Permissions - Guru99", href: "#"}] },
+                { day: 4, phase: "Phase 1: The Departure", title: "Shell Scripting Basics", description: "Write your first shell script to automate a simple task.", resources: [{text: "Bash Scripting Tutorial - Ryan's Tutorials", href: "#"}] },
+                { day: 5, phase: "Phase 1: The Departure", title: "Networking: IP & DNS", description: "Learn what IP addresses and DNS are and how they work.", resources: [{text: "How DNS Works - Cloudflare", href: "#"}] },
+                { day: 15, phase: "Phase 1: The Departure", title: "Git & Version Control", description: "Initialize a git repository and make your first commit.", resources: [{text: "Git Handbook - GitHub", href: "#"}] },
+                
+                // Phase 2: Containerization (Days 26-55)
+                { day: 26, phase: "Phase 2: Containerization", title: "Intro to Containers", description: "What are containers and why are they important?", resources: [{text: "What is a Container? - Docker", href: "#"}] },
+                { day: 30, phase: "Phase 2: Containerization", title: "Your First Dockerfile", description: "Build a custom Docker image using a Dockerfile.", resources: [{text: "Dockerfile reference - Docker Docs", href: "#"}] },
+                { day: 40, phase: "Phase 2: Containerization", title: "Docker Compose", description: "Define and run multi-container Docker applications with Compose.", resources: [{text: "Overview of Docker Compose - Docker Docs", href: "#"}] },
+
+                // Phase 3: Orchestration (Days 56-95)
+                { day: 56, phase: "Phase 3: Orchestration", title: "Intro to Kubernetes", description: "Understand the purpose and basic architecture of Kubernetes.", resources: [{text: "What is Kubernetes? - Kubernetes.io", href: "#"}] },
+                { day: 65, phase: "Phase 3: Orchestration", title: "Kubernetes Pods & Deployments", description: "Learn to deploy and manage applications using Pods and Deployments.", resources: [{text: "Kubernetes Objects - Kubernetes.io", href: "#"}] },
+                { day: 80, phase: "Phase 3: Orchestration", title: "Helm Charts", description: "Learn to package and deploy applications on Kubernetes with Helm.", resources: [{text: "Helm | The Kubernetes Package Manager", href: "#"}] },
+
+                // Phase 4: CI/CD (Days 96-125)
+                { day: 96, phase: "Phase 4: CI/CD", title: "CI/CD Principles", description: "Learn the core concepts of Continuous Integration and Continuous Delivery.", resources: [{text: "What is CI/CD? - Red Hat", href: "#"}] },
+                { day: 100, phase: "Phase 4: CI/CD", title: "GitHub Actions", description: "Create your first CI/CD pipeline using GitHub Actions.", resources: [{text: "Understanding GitHub Actions - GitHub Docs", href: "#"}] },
+
+                // Phase 5: IaC & Cloud (Days 126-150)
+                { day: 126, phase: "Phase 5: IaC & Cloud", title: "Infrastructure as Code", description: "Understand the benefits of managing infrastructure with code.", resources: [{text: "What is IaC? - HashiCorp", href: "#"}] },
+                { day: 130, phase: "Phase 5: IaC & Cloud", title: "Terraform Basics", description: "Write your first Terraform configuration to provision a resource.", resources: [{text: "Intro to Terraform - HashiCorp Learn", href: "#"}] },
+                
+                // Phase 6: Monitoring (Days 151-160)
+                { day: 151, phase: "Phase 6: Monitoring", title: "Monitoring & Alerting", description: "Why is monitoring critical in DevOps?", resources: [{text: "What is Monitoring? - Grafana Labs", href: "#"}] },
+                { day: 155, phase: "Phase 6: Monitoring", title: "Prometheus & Grafana", description: "An overview of the popular open-source monitoring stack.", resources: [{text: "Prometheus Overview - Prometheus.io", href: "#"}] },
+                { day: 160, phase: "Phase 6: Monitoring", title: "The Final Challenge!", description: "Combine all your skills to build, deploy, and monitor a complete application.", resources: [{text: "Good luck, DevOps Master!", href: "#"}] },
+            ];
+            
+            // Fill in missing days for map markers
+            const fullRoadmap = [];
+            let lastDefinedTask = roadmapData[0];
+            for (let i = 1; i <= 160; i++) {
+                const definedTask = roadmapData.find(t => t.day === i);
+                if (definedTask) {
+                    lastDefinedTask = definedTask;
+                    fullRoadmap.push(definedTask);
+                } else {
+                    fullRoadmap.push({
+                        day: i,
+                        phase: lastDefinedTask.phase,
+                        title: `Day ${i}: Self-Study`,
+                        description: `Continue practicing the concepts from '${lastDefinedTask.title}'. Solidify your understanding.`,
+                        resources: [{text: "Explore related topics", href: "#"}]
+                    });
+                }
+            }
+
+
+            // --- STATE MANAGEMENT ---
+            let state = {
+                theme: null,
+                currentDay: 1
+            };
+
+            function saveState() {
+                localStorage.setItem('devopsAdventureState', JSON.stringify(state));
+            }
+
+            function loadState() {
+                const savedState = localStorage.getItem('devopsAdventureState');
+                if (savedState) {
+                    state = JSON.parse(savedState);
+                    return true;
+                }
+                return false;
+            }
+
+            // --- INITIALIZATION ---
+            function init() {
+                createAnimatedBackground();
+                if (loadState()) {
+                    setupAdventureScreen();
+                } else {
+                    showThemeSelection();
+                }
+            }
+
+            function showThemeSelection() {
+                adventureScreen.classList.add('hidden');
+                themeSelectionScreen.classList.remove('hidden');
+                themeSelectionScreen.style.opacity = '1';
+            }
+
+            function setupAdventureScreen() {
+                // Apply theme
+                mainBody.className = `font-roboto-mono theme-${state.theme}`;
+                roadmapTitle.textContent = themes[state.theme].title;
+
+                // Hide theme selection, show adventure
+                themeSelectionScreen.style.opacity = '0';
+                setTimeout(() => {
+                    themeSelectionScreen.classList.add('hidden');
+                    adventureScreen.classList.remove('hidden');
+                    adventureScreen.style.opacity = '1';
+                    
+                    // Render map AFTER screen is visible to get dimensions
+                    renderRoadmap();
+                    updateUIForCurrentDay();
+                }, 500);
+            }
+            
+            // --- UI RENDERING ---
+
+            function createAnimatedBackground() {
+                const bg = document.getElementById('main-bg');
+                for (let i = 0; i < 20; i++) {
+                    const line = document.createElement('div');
+                    line.className = 'line';
+                    line.style.left = `${Math.random() * 100}%`;
+                    line.style.animationDuration = `${Math.random() * 5 + 5}s`;
+                    line.style.animationDelay = `${Math.random() * 5}s`;
+                    bg.appendChild(line);
+                }
+            }
+
+            let path, pathLength, dayPoints = [];
+            function renderRoadmap() {
+                roadmapSVG.innerHTML = ''; // Clear previous map
+                dayPoints = [];
+                
+                const svgWidth = roadmapSVG.clientWidth;
+                const svgHeight = roadmapSVG.clientHeight;
+
+                // Create a dynamic, curvy path
+                const pathD = `M 50 ${svgHeight - 50} C ${svgWidth/3} ${svgHeight}, ${svgWidth/4} 50, ${svgWidth/2} 50 S ${svgWidth - 100} ${svgHeight - 100}, ${svgWidth - 50} 50`;
+                path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                path.setAttribute("d", pathD);
+                path.setAttribute("id", "roadmap-path");
+                path.setAttribute("stroke-width", "3");
+                path.setAttribute("fill", "none");
+                roadmapSVG.appendChild(path);
+
+                pathLength = path.getTotalLength();
+
+                // Create day markers
+                for (let i = 0; i < 160; i++) {
+                    const point = path.getPointAtLength((i / 159) * pathLength);
+                    dayPoints.push(point);
+
+                    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                    circle.setAttribute("cx", point.x);
+                    circle.setAttribute("cy", point.y);
+                    circle.setAttribute("r", fullRoadmap[i].day % 10 === 0 || fullRoadmap[i].day === 1 ? 6 : 4);
+                    circle.setAttribute("class", "day-marker");
+                    circle.dataset.day = i + 1;
+                    roadmapSVG.appendChild(circle);
+                }
+
+                // Create character avatar
+                const avatarContainer = document.getElementById('character-avatar-container');
+                avatarContainer.innerHTML = `<div id="character-avatar">${themes[state.theme].avatar}</div>`;
+            }
+
+            function updateUIForCurrentDay() {
+                if (state.currentDay > 160) state.currentDay = 160;
+
+                const task = fullRoadmap[state.currentDay - 1];
+                
+                taskPhase.textContent = task.phase;
+                taskTitle.textContent = task.title;
+                taskDescription.textContent = task.description;
+                dayCounter.textContent = `Day ${state.currentDay} / 160`;
+
+                taskResources.innerHTML = '';
+                task.resources.forEach(res => {
+                    const link = document.createElement('a');
+                    link.href = res.href;
+                    link.textContent = res.text;
+                    link.target = "_blank";
+                    link.className = "text-blue-400 hover:underline";
+                    taskResources.appendChild(link);
+                });
+
+                // Update map markers
+                document.querySelectorAll('.day-marker').forEach(marker => {
+                    const day = parseInt(marker.dataset.day);
+                    marker.classList.remove('active', 'completed');
+                    if (day < state.currentDay) {
+                        marker.classList.add('completed');
+                    } else if (day === state.currentDay) {
+                        marker.classList.add('active');
+                    }
+                });
+
+                // Move character
+                const character = document.getElementById('character-avatar');
+                if (character && dayPoints.length > 0) {
+                    const point = dayPoints[state.currentDay - 1];
+                    character.style.left = `${point.x - 25}px`; // Adjust for avatar size
+                    character.style.top = `${point.y - 25}px`;
+                }
+                
+                // Disable button if journey is complete
+                if (state.currentDay >= 160) {
+                    completeTaskBtn.textContent = "Journey Complete!";
+                    completeTaskBtn.disabled = true;
+                    completeTaskBtn.classList.add('opacity-50');
+                } else {
+                    completeTaskBtn.textContent = `Complete Day ${state.currentDay}'s Task`;
+                    completeTaskBtn.disabled = false;
+                    completeTaskBtn.classList.remove('opacity-50');
+                }
+            }
+
+
+            // --- EVENT LISTENERS ---
+            themeButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    state.theme = button.dataset.theme;
+                    state.currentDay = 1;
+                    saveState();
+                    setupAdventureScreen();
+                });
+            });
+
+            completeTaskBtn.addEventListener('click', () => {
+                if (state.currentDay < 160) {
+                    state.currentDay++;
+                    saveState();
+                    updateUIForCurrentDay();
+                }
+            });
+
+            resetBtn.addEventListener('click', () => {
+                if (confirm("Are you sure you want to reset all your progress? This cannot be undone.")) {
+                    localStorage.removeItem('devopsAdventureState');
+                    location.reload();
+                }
+            });
+            
+            // Re-render map on resize to ensure path is correct
+            window.addEventListener('resize', () => {
+                if (state.theme) {
+                    renderRoadmap();
+                    updateUIForCurrentDay();
+                }
+            });
+
+            // --- START THE APP ---
+            init();
+        });
+    </script>
+</body>
+</html>
